@@ -97,7 +97,8 @@ func processYAML(input []byte) ([]byte, error) {
 	}
 
 	// Keep everything up to and including the stringData line
-	result := strings.Join(lines[:stringDataIndex+1], "\n")
+	var result strings.Builder
+	result.WriteString(strings.Join(lines[:stringDataIndex+1], "\n"))
 
 	// Add each stringData entry with the correct format
 	// Get all keys and sort them alphabetically
@@ -139,23 +140,23 @@ func processYAML(input []byte) ([]byte, error) {
 		value := secret.StringData[key]
 
 		// Add the key
-		result += "\n" + indentation + key + ": "
+		result.WriteString("\n" + indentation + key + ": ")
 
 		// Handle multi-line values
 		if strings.Contains(value, "\n") {
 			// Use YAML literal block style for multi-line values
-			result += "|"
+			result.WriteString("|")
 
 			// Add each line of the value with the correct indentation
 			valueLines := strings.Split(value, "\n")
 			for _, valueLine := range valueLines {
-				result += "\n" + indentation + " " + indentation + valueLine
+				result.WriteString("\n" + indentation + " " + indentation + valueLine)
 			}
 		} else {
 			// Use single quotes for single-line values
-			result += "'" + value + "'"
+			result.WriteString("'" + value + "'")
 		}
 	}
 
-	return []byte(result), nil
+	return []byte(result.String()), nil
 }
